@@ -38,21 +38,19 @@ export function App() {
       <header className="site-header">
         <div className="header-inner">
           <div>
-            <span className="brand-tag">Projeto Forbes</span>
+            <span className="brand-tag"><svg viewBox="0 0 32 36" aria-hidden="true"><path d="M16 2 29 7v10c0 8-6 13-13 17C9 30 3 25 3 17V7Z" fill="none" stroke="currentColor" strokeWidth="2.5"/><path d="m9 18 5 5 9-11" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg> Clarium <small>· Segurança digital</small></span>
             <h1>Verificador de Golpes e Links Suspeitos</h1>
             <p className="header-desc">
               Cole uma mensagem de WhatsApp, SMS, e-mail ou um link antes de clicar.
               Explicamos os sinais de risco em linguagem simples e sem abrir páginas externas.
             </p>
           </div>
-          {health && (
             <div className="header-status">
               <span className="status-chip">
-                Regras v{health.rules_version} •{" "}
-                {health.ai_available ? "IA local online" : "Modo regras locais"}
+                <span className={`status-dot ${health ? "" : "status-dot--offline"}`} />
+                {health ? (health.ai_available ? "IA local online" : "Regras locais ativas") : "API indisponível"}
               </span>
             </div>
-          )}
         </div>
       </header>
 

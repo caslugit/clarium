@@ -38,11 +38,12 @@ export function AnalysisForm({ loading, onSubmit }: AnalysisFormProps) {
 
   return (
     <form className="card form-card" onSubmit={handleSubmit}>
+      <div className="form-heading"><span className="step-label">ANÁLISE DE CONTEÚDO</span><h2>Verifique um conteúdo</h2><p>Escolha o canal e cole o conteúdo para identificar possíveis sinais de golpe.</p></div>
       <div className="form-group">
-        <label htmlFor="channel-select" className="field-label">
+        <span className="field-label">
           Onde você recebeu?
-        </label>
-        <div className="channel-pills" role="radiogroup" aria-label="Canal de origem">
+        </span>
+        <div className="channel-pills" role="group" aria-label="Canal de origem">
           {CHANNEL_OPTIONS.map((opt) => (
             <button
               key={opt.value}

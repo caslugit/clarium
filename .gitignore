@@ -24,3 +24,5 @@ dist/
 *.bin
 *.safetensors
 models/
+
+*.tsbuildinfo

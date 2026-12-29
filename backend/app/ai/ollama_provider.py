@@ -54,6 +54,7 @@ class OllamaProvider(LLMProvider):
             base_url=self._base_url,
             timeout=httpx.Timeout(timeout),
             follow_redirects=False,
+            trust_env=False,
             transport=self._transport,
         )
 
@@ -62,8 +63,13 @@ class OllamaProvider(LLMProvider):
         try:
             async with self._build_client(timeout=1.5) as client:
                 response = await client.get("/api/tags")
-                return response.status_code == 200
-        except httpx.HTTPError:
+                response.raise_for_status()
+                models = response.json().get("models", [])
+                return any(
+                    item.get("name") in {self._model, self._model + ":latest"}
+                    for item in models if isinstance(item, dict)
+                )
+        except (httpx.HTTPError, ValueError, AttributeError, TypeError):
             return False
 
     async def analyze_context(

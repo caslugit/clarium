@@ -1,33 +1,19 @@
-# Fase 8 — Avaliação de Alternativas Gratuitas de Hospedagem (R$ 0)
+# Publicação
 
-Este documento avalia opções **realmente gratuitas** (sem depender de créditos temporários ou cartão obrigatório) para evoluir o Projeto Forbes do ambiente local para a nuvem, mantendo a separação entre **Frontend**, **Backend** e **IA (Ollama)**.
+O modo padrão foi preparado para uso local. Uma publicação pública exige configuração adicional e revisão de segurança.
 
-## 1. Frontend (Arquivos Estáticos React/Vite)
+## Preparação
 
-| Plataforma | Plano Gratuito | Pontos Fortes | Limitações |
-| :--- | :--- | :--- | :--- |
-| **Cloudflare Pages** | Ilimitado em largura de banda para sites estáticos | CDN global, HTTPS automático, sem cartão | Limite de builds mensais (suficiente para MVP) |
-| **GitHub Pages** | Gratuito para repositórios públicos | Integração nativa com GitHub Actions | Sem proxy reverso nativo para `/api` |
-| **Vercel / Netlify (Hobby)** | Gratuito para uso não comercial | Deploy contínuo simples | Restrições comerciais nos termos gratuitos |
+Compile o frontend com `npm.cmd run build` em frontend. Execute o backend com um servidor ASGI e configure o proxy reverso HTTPS para encaminhar a interface e /api na mesma origem. Configure a origem CORS quando houver origens distintas. Não exponha o Ollama diretamente à internet.
 
-**Recomendação:** **Cloudflare Pages** (ou GitHub Pages) para servir o build estático de `frontend/dist/`.
+## Persistência e operação
 
-## 2. Backend (FastAPI + SQLite)
+O SQLite precisa de volume persistente e backups. Defina permissões, retenção e exclusão de dados antes de receber usuários. O limitador em memória não é compartilhado entre processos e perde estado ao reiniciar. Para múltiplas instâncias, implemente limites compartilhados e avalie um banco adequado à concorrência.
 
-| Plataforma | Plano Gratuito | Pontos Fortes | Limitações |
-| :--- | :--- | :--- | :--- |
-| **Oracle Cloud Always Free (ARM/AMD)** | Permanente (sem expiração de créditos, mas exige verificação na criação) | VM completa, suporta SQLite persistente em disco e Docker | Processo de cadastro rigoroso |
-| **Render (Free Web Service)** | Gratuito permanente | Deploy direto do GitHub | Hiberna após 15 min sem uso; disco efêmero (SQLite reseta no redeploy) |
-| **Fly.io / Koyeb** | Níveis gratuitos limitados ou sujeitos a alterações | Boa latência | Podem exigir cartão para validação anti-abuso |
+## IA
 
-**Atenção ao SQLite:** Em serviços com disco efêmero (como Render Free), o arquivo `forbes.db` é perdido a cada reinício. Para manter SQLite gratuito e persistente, prefira uma VM Always Free (ex.: Oracle Cloud) ou execute o backend localmente/em servidor próprio com volume persistente.
+Mantenha o modelo em rede privada, com capacidade de memória suficiente. Um provedor remoto recebe o texto analisado. Avalie autorização, transporte seguro, privacidade e custos antes de habilitá-lo. Sem IA, a análise heurística continua disponível.
 
-## 3. Motor de IA (Ollama)
+## Verificações
 
-Modelos locais (como `qwen2.5:3b` ou `llama3.2:3b`) exigem **2 GB a 6 GB de RAM** e CPU razoável (ou GPU). Serviços gratuitos de PaaS (Render Free, Koyeb Free) possuem apenas ~512 MB de RAM e **não comportam o Ollama**.
-
-### Estratégia recomendada (Arquitetura Desacoplada)
-
-1. **Cenário MVP (R$ 0 real):** Backend e Ollama rodam juntos no computador do desenvolvedor ou em uma VM *Always Free* com RAM suficiente (ex.: instância ARM Ampere *Always Free* da Oracle Cloud).
-2. **Cenário Híbrido Seguro:** Backend hospedado gratuitamente na nuvem se comunicando com o Ollama rodando em máquina própria via túnel privado autenticado (ex.: **Cloudflare Tunnel** ou **Tailscale**), **nunca** expondo a porta `11434` do Ollama diretamente para a internet pública.
-3. **Fallback Garantido:** Mesmo que o nó de IA fique offline, o backend continua entregando 100% da análise heurística sem indisponibilidade do serviço.
+Teste HTTPS, limites de requisição, restauração do banco, acesso aos logs e funcionamento sem Ollama. A configuração de desenvolvimento e o servidor local não constituem uma implantação pública pronta.

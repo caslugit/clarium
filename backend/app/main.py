@@ -1,10 +1,12 @@
 """Ponto de entrada FastAPI com middlewares de segurança (Security by Design)."""
 
 from typing import Optional
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.routes_analysis import router as analysis_router
 from app.api.routes_feedback import router as feedback_router
@@ -93,6 +95,10 @@ def create_app(db_path: Optional[str] = None) -> FastAPI:
     app.include_router(health_router, prefix=settings.api_prefix)
     app.include_router(analysis_router, prefix=settings.api_prefix)
     app.include_router(feedback_router, prefix=settings.api_prefix)
+    # O build estático é opcional durante o desenvolvimento com Vite.
+    frontend_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+    if frontend_dist.is_dir():
+        app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")
     return app
 
 

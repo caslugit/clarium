@@ -2,14 +2,31 @@
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Tuple
+
+
+def load_local_env() -> None:
+    """Lê backend/.env sem sobrescrever variáveis já definidas no processo."""
+    path = Path(__file__).resolve().parents[1] / '.env'
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding='utf-8-sig').splitlines():
+        line = line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+load_local_env()
 
 
 @dataclass(frozen=True)
 class Settings:
     """Configurações imutáveis do backend."""
 
-    app_name: str = "Projeto Forbes — Prevenção de Crimes Digitais"
+    app_name: str = "Clarium — Prevenção de Crimes Digitais"
     api_prefix: str = "/api/v1"
     max_payload_bytes: int = int(os.getenv("FORBES_MAX_PAYLOAD_BYTES", "10240"))
     max_content_chars: int = int(os.getenv("FORBES_MAX_CONTENT_CHARS", "5000"))
