@@ -134,4 +134,4 @@ Os testes usam respostas simuladas do Ollama. O esquema OpenAPI fica em /openapi
 - **Erro de API** Confira /api/v1/health e a saída do terminal. No modo Vite, confira também a porta do proxy.
 
 ## Guia completo
-Consulte [Guia completo do Clarium](docs/GUIA_COMPLETO.md).
+Consulte o [Guia completo do Clarium](docs/GUIA_COMPLETO.md) ou baixe a [versão PDF](output/pdf/Clarium_Guia_Completo.pdf).
