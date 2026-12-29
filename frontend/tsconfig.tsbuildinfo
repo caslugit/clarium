@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/api/client.ts","./src/components/aistatusbadge.tsx","./src/components/analysisform.tsx","./src/components/feedbackbox.tsx","./src/components/riskreport.tsx","./src/types/analysis.ts"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/api/client.ts","./src/components/aistatusbadge.tsx","./src/components/analysisform.tsx","./src/components/feedbackbox.tsx","./src/components/icon.tsx","./src/components/riskreport.tsx","./src/types/analysis.ts"],"version":"5.9.3"}

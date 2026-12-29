@@ -1,113 +1,94 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 import type { ChannelType } from "../types/analysis";
+import { Icon } from "./Icon";
 
-interface AnalysisFormProps {
-  loading: boolean;
-  onSubmit: (content: string, channel: ChannelType) => void;
-}
-
-const CHANNEL_OPTIONS: { value: ChannelType; label: string }[] = [
-  { value: "whatsapp", label: "WhatsApp" },
-  { value: "sms", label: "SMS" },
-  { value: "email", label: "E-mail" },
-  { value: "url", label: "Link (URL)" },
-  { value: "message", label: "Outro texto" },
+const channels: [ChannelType,string][] = [
+  ["whatsapp","WhatsApp"], ["sms","SMS"], ["email","E-mail"], ["url","Link"], ["message","Outro"],
 ];
 
-export function AnalysisForm({ loading, onSubmit }: AnalysisFormProps) {
+interface Props {
+  loading: boolean;
+  error: string;
+  onSubmit: (content:string, channel:ChannelType)=>void;
+  onEdit: ()=>void;
+}
+
+export function AnalysisForm({loading, error, onSubmit, onEdit}: Props) {
   const [channel, setChannel] = useState<ChannelType>("whatsapp");
   const [content, setContent] = useState("");
+  const [notice, setNotice] = useState("");
+  const input = useRef<HTMLTextAreaElement>(null);
+  const link = channel === "url";
 
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    if (!content.trim() || loading) return;
-    onSubmit(content, channel);
+  function edit(value:string, source = channel) {
+    onEdit();
+    setChannel(source);
+    setContent(value);
+    setNotice("");
   }
 
-  function fillPhishingExample() {
-    setChannel("sms");
-    setContent(
-      "ÚLTIMO AVISO: Sua conta será suspensa hoje. Informe seu CPF e código SMS em https://nubank.com.br.suporte-seguro.xyz/verificar"
-    );
+  async function paste() {
+    input.current?.focus();
+    try {
+      const text = await navigator.clipboard.readText();
+      if (input.current?.value) return;
+      if (text.length > 5000) setNotice("O texto excede 5.000 caracteres. Cole um trecho menor.");
+      else if (!text.trim()) setNotice("Copie uma mensagem ou um link primeiro.");
+      else edit(text);
+    } catch {
+      setNotice("Use Ctrl+V ou toque e segure no campo para colar.");
+    }
   }
 
-  function fillSafeExample() {
-    setChannel("whatsapp");
-    setContent("Oi! Tudo bem? Podemos confirmar nosso horário amanhã às 14h?");
+  function example(suspicious:boolean) {
+    if (content.trim() && !window.confirm("Substituir o conteúdo pelo exemplo?")) return;
+    if (suspicious) edit("URGENTE! Sua conta será suspensa hoje. Informe seu CPF e código SMS em http://suporte.example/login", "sms");
+    else edit("Oi! Tudo bem? Podemos confirmar nosso horário amanhã às 14h?", "whatsapp");
+    input.current?.focus();
   }
 
-  return (
-    <form className="card form-card" onSubmit={handleSubmit}>
-      <div className="form-heading"><span className="step-label">ANÁLISE DE CONTEÚDO</span><h2>Verifique um conteúdo</h2><p>Escolha o canal e cole o conteúdo para identificar possíveis sinais de golpe.</p></div>
-      <div className="form-group">
-        <span className="field-label">
-          Onde você recebeu?
-        </span>
-        <div className="channel-pills" role="group" aria-label="Canal de origem">
-          {CHANNEL_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              className={`pill-btn ${channel === opt.value ? "pill-btn--active" : ""}`}
-              onClick={() => setChannel(opt.value)}
-              aria-pressed={channel === opt.value}
-            >
-              {opt.label}
-            </button>
-          ))}
+  return <div className="columns">
+    <form className="card" onSubmit={event=>{
+      event.preventDefault();
+      if (content.trim() && !loading) onSubmit(content.trim(), channel);
+      else if (!loading) {
+        setNotice("Insira uma mensagem ou um link para analisar.");
+        input.current?.focus();
+      }
+    }}>
+      <fieldset disabled={loading}>
+        <legend>Onde você recebeu?</legend>
+        <div className="channels">
+          {channels.map(([key,label])=><button key={key} type="button" aria-pressed={channel===key}
+            onClick={()=>edit(content,key)}><Icon name={key}/>{label}</button>)}
         </div>
-      </div>
-
-      <div className="form-group">
-        <label htmlFor="content-input" className="field-label">
-          Cole a mensagem ou o link suspeito
-        </label>
-        <textarea
-          id="content-input"
-          className="text-input"
-          rows={5}
-          maxLength={5000}
-          placeholder="Ex.: Cole aqui o texto do SMS, WhatsApp, e-mail ou o endereço do site..."
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          required
-        />
-        <div className="input-footer">
-          <span className="hint-text">
-            Sua mensagem não é salva em texto claro. Links nunca são abertos pelo sistema.
-          </span>
-          <span className="char-count">{content.length}/5000</span>
+        <label htmlFor="content-input">{link ? "Endereço do site" : "Mensagem recebida"}</label>
+        <div className="editor">
+          <textarea ref={input} id="content-input" maxLength={5000} spellCheck={false} aria-describedby="hint"
+            placeholder={link ? "Cole o link aqui…" : "Cole aqui a mensagem que você quer verificar…"}
+            value={content} onChange={e=>edit(e.target.value)}/>
+          <div className="tools">
+            {content ? <button type="button" onClick={()=>{edit(""); input.current?.focus();}}><Icon name="close"/>Limpar</button>
+              : <button type="button" onClick={paste}><Icon name="paste"/>Colar</button>}
+            <span>{content.length.toLocaleString("pt-BR")} / 5.000</span>
+          </div>
         </div>
-      </div>
-
-      <div className="form-actions">
-        <div className="example-actions">
-          <button
-            type="button"
-            className="link-btn"
-            onClick={fillPhishingExample}
-            disabled={loading}
-          >
-            Testar exemplo suspeito
-          </button>
-          <button
-            type="button"
-            className="link-btn"
-            onClick={fillSafeExample}
-            disabled={loading}
-          >
-            Testar exemplo comum
-          </button>
-        </div>
-
-        <button
-          type="submit"
-          className="primary-btn"
-          disabled={loading || !content.trim()}
-        >
-          {loading ? "Analisando..." : "Analisar agora"}
-        </button>
-      </div>
+        <small id="hint"><Icon name="lock"/>Remova senhas, códigos e dados pessoais antes de enviar.</small>
+        {(error || notice) && <p role="alert">{error || notice}</p>}
+        <button className="submit" type="submit"><Icon name="search"/>{loading ? "Analisando…" : "Analisar agora"}</button>
+      </fieldset>
     </form>
-  );
+    <aside>
+      <section className="privacy">
+        <div className="art" aria-hidden="true"/>
+        <h2>Sua privacidade importa</h2>
+        <p>O Clarium verifica o conteúdo sem abrir links e sem salvar a mensagem original no banco de dados.</p>
+      </section>
+      <section className="examples card">
+        <h2>Teste com um exemplo</h2>
+        <button disabled={loading} onClick={()=>example(true)}><Icon name="warning"/>Mensagem suspeita<Icon name="arrow"/></button>
+        <button disabled={loading} onClick={()=>example(false)}><Icon name="check"/>Mensagem comum<Icon name="arrow"/></button>
+      </section>
+    </aside>
+  </div>;
 }
