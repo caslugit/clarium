@@ -39,3 +39,11 @@ export interface HealthResponse {
   rules_version: string;
   ai_available: boolean;
 }
+
+export type FeedbackRating = "helpful" | "false_positive" | "missed_threat";
+
+export interface FeedbackResponse {
+  status: string;
+  feedback_id: number;
+  message: string;
+}

@@ -1,4 +1,10 @@
-import type { AnalyzeResponse, ChannelType, HealthResponse } from "../types/analysis";
+import type {
+  AnalyzeResponse,
+  ChannelType,
+  FeedbackRating,
+  FeedbackResponse,
+  HealthResponse,
+} from "../types/analysis";
 
 const API_BASE = "/api/v1";
 
@@ -36,4 +42,28 @@ export async function analyzeContent(
   }
 
   return response.json() as Promise<AnalyzeResponse>;
+}
+
+export async function submitFeedback(
+  analysisId: string,
+  rating: FeedbackRating,
+  comment?: string
+): Promise<FeedbackResponse> {
+  const response = await fetch(`${API_BASE}/feedback`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      analysis_id: analysisId,
+      rating,
+      comment: comment?.trim() || undefined,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Não foi possível enviar seu feedback.");
+  }
+
+  return response.json() as Promise<FeedbackResponse>;
 }

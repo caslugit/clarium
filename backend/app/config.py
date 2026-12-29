@@ -27,6 +27,7 @@ class Settings:
     ollama_model: str = os.getenv("FORBES_OLLAMA_MODEL", "qwen2.5:3b")
     ollama_timeout_seconds: float = float(os.getenv("FORBES_OLLAMA_TIMEOUT", "15.0"))
     ai_max_concurrency: int = int(os.getenv("FORBES_AI_MAX_CONCURRENCY", "2"))
+    db_path: str = os.getenv("FORBES_DB_PATH", "forbes.db")
 
 
 settings = Settings()

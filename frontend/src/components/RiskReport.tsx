@@ -1,5 +1,6 @@
 import type { AnalyzeResponse, RiskLevel } from "../types/analysis";
 import { AiStatusBadge } from "./AiStatusBadge";
+import { FeedbackBox } from "./FeedbackBox";
 
 interface RiskReportProps {
   report: AnalyzeResponse;
@@ -126,6 +127,8 @@ export function RiskReport({ report }: RiskReportProps) {
           ))}
         </ul>
       </div>
+
+      <FeedbackBox analysisId={report.analysis_id} />
     </section>
   );
 }

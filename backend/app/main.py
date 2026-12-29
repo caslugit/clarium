@@ -1,18 +1,27 @@
 """Ponto de entrada FastAPI com middlewares de segurança (Security by Design)."""
 
+from typing import Optional
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.routes_analysis import router as analysis_router
+from app.api.routes_feedback import router as feedback_router
 from app.api.routes_health import router as health_router
 from app.config import settings
+from app.db.repository import AnalysisRepository
 from app.security.rate_limit import InMemoryRateLimiter
+from app.services.risk_service import RiskService
 
 
-def create_app() -> FastAPI:
+def create_app(db_path: Optional[str] = None) -> FastAPI:
     """Cria e configura a aplicação FastAPI."""
     app = FastAPI(title=settings.app_name, version="0.1.0")
+    repository = AnalysisRepository(db_path or settings.db_path)
+    app.state.repository = repository
+    app.state.risk_service = RiskService(repository=repository)
+
     rate_limiter = InMemoryRateLimiter(
         max_requests=settings.rate_limit_requests,
         window_seconds=settings.rate_limit_window_seconds,
@@ -83,6 +92,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health_router, prefix=settings.api_prefix)
     app.include_router(analysis_router, prefix=settings.api_prefix)
+    app.include_router(feedback_router, prefix=settings.api_prefix)
     return app
 
 
